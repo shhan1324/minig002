@@ -6,9 +6,10 @@
 
 **Little Loom: Cozy Knit Puzzle**은 직조기(Loom) 위에서 스티치의 행(Row)과 열(Column) 전체를 밀어 목표 도안과 일치시키는 차분한 슬라이딩 퍼즐 게임입니다. 완성한 패턴은 마을 동물 친구들에게 건네는 선물이 됩니다.
 
-- **개발/참고 출처**: Google Play 등록 정보 기준 개발사 `Game Pyong` (2026-11-19 업데이트 기준 확인)
+- **개발/참고 출처**: Google Play 등록 정보 기준 개발사 `Game Pyong`
 - **장르**: Cozy Sliding Puzzle / Offline Casual
 - **플랫폼**: Android (Flutter)
+- **패키지명**: `com.shhan.minig002`
 
 ## 주요 기능 (원작 기준 스펙)
 
@@ -24,7 +25,7 @@
 - **오프라인 & 저장**: 네트워크 없이 플레이 가능, 진행 상황 자동 저장
 - **수익화 / 프라이버시 참고**: 광고 포함 구조, 스토어 고지 기준 별도 개인정보 수집 없음(전송 구간 암호화)
 
-## 권장 아키텍처 (Flutter + AI Agent 협업용)
+## 프로젝트 구조
 
 ```text
 lib/
@@ -45,6 +46,32 @@ assets/
 test/
 ├── core_rules_test.dart  # 행/열 회전, Undo, 완료 판정 단위 테스트
 └── patterns_solver_test.dart # 전체 레벨 JSON 클리어 가능성 검증
+```
 
-## Android PakageName
-com.shhan.minig002
+## 시작하기 (Getting Started)
+
+### 사전 요구사항
+- Flutter SDK (최신 Stable 버전 권장)
+- Android Studio / VS Code (Flutter 플러그인 설치)
+
+### 설치 및 실행
+1. 저장소 클론 및 패키지 설치
+   ```bash
+   flutter pub get
+   ```
+2. 앱 실행
+   ```bash
+   flutter run
+   ```
+3. 테스트 실행
+   ```bash
+   flutter test
+   ```
+
+## 개발 로드맵 (Roadmap)
+- [ ] **Phase 1**: 프로젝트 초기 세팅 및 아키텍처 구성
+- [ ] **Phase 2**: 코어 게임 규칙(행/열 슬라이드, 상태 검증) 및 단위 테스트 구현
+- [ ] **Phase 3**: UI 및 직조기 렌더링 (CustomPainter / Flame) 구현
+- [ ] **Phase 4**: 캠페인 모드 및 레벨 JSON 로더 구현
+- [ ] **Phase 5**: 일일 패턴 및 자유 편물 모드 확장
+
