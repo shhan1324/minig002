@@ -25,50 +25,149 @@ class PuzzleBoardWidget extends StatefulWidget {
   State<PuzzleBoardWidget> createState() => _PuzzleBoardWidgetState();
 }
 
-class _PuzzleBoardWidgetState extends State<PuzzleBoardWidget> {
+class _PuzzleBoardWidgetState extends State<PuzzleBoardWidget>
+    with SingleTickerProviderStateMixin {
   Offset? _dragStart;
   int _startRow = -1;
   int _startCol = -1;
 
+  /// Axis locked by the current drag; null until the slop is exceeded.
+  Axis? _dragAxis;
+
+  /// Live visual offset (px) of the dragged row/column along its axis.
+  double _liveDelta = 0.0;
+
+  /// True while the release snap animation is playing (gestures ignored).
+  bool _snapping = false;
+
+  late final AnimationController _snapController;
+  Tween<double>? _snapTween;
+
   static const double _swipeThreshold = 24.0;
+  static const double _axisLockSlop = 8.0;
+  static const Duration _snapDuration = Duration(milliseconds: 220);
+
+  @override
+  void initState() {
+    super.initState();
+    _snapController = AnimationController(
+      vsync: this,
+      duration: _snapDuration,
+    );
+    _snapController.addListener(() {
+      final tween = _snapTween;
+      if (tween == null) return;
+      setState(() => _liveDelta = tween.evaluate(_snapController));
+    });
+  }
+
+  @override
+  void dispose() {
+    _snapController.dispose();
+    super.dispose();
+  }
 
   void _handlePanStart(DragStartDetails details) {
+    if (_snapping) return;
     final cell = _cellAt(details.localPosition);
     _dragStart = details.localPosition;
     _startRow = cell.$1;
     _startCol = cell.$2;
+    _dragAxis = null;
+    _liveDelta = 0.0;
+  }
+
+  void _handlePanUpdate(DragUpdateDetails details) {
+    if (_dragStart == null || _snapping) return;
+    final dx = details.localPosition.dx - _dragStart!.dx;
+    final dy = details.localPosition.dy - _dragStart!.dy;
+    setState(() {
+      // Lock the axis once the drag exceeds the slop.
+      if (_dragAxis == null &&
+          (dx.abs() >= _axisLockSlop || dy.abs() >= _axisLockSlop)) {
+        _dragAxis = (dx.abs() >= dy.abs()) ? Axis.horizontal : Axis.vertical;
+      }
+      if (_dragAxis != null) {
+        final raw = _dragAxis == Axis.horizontal ? dx : dy;
+        _liveDelta = raw.clamp(-widget.tileSize, widget.tileSize);
+      }
+    });
   }
 
   void _handlePanEnd(DragEndDetails details) {
     if (_dragStart == null || _startRow < 0) return;
-    final dx = details.localPosition.dx - _dragStart!.dx;
-    final dy = details.localPosition.dy - _dragStart!.dy;
+    final startRow = _startRow;
+    final startCol = _startCol;
     _dragStart = null;
 
+    final axis = _dragAxis;
+    if (axis == null) {
+      // Never locked to an axis: plain tap, nothing moved.
+      _resetDrag();
+      return;
+    }
+
+    final delta = _liveDelta;
     ShiftDirection? direction;
-    if (dx.abs() >= dy.abs()) {
-      if (dx > _swipeThreshold) {
+    if (axis == Axis.horizontal) {
+      if (delta > _swipeThreshold) {
         direction = ShiftDirection.right;
-      } else if (dx < -_swipeThreshold) {
+      } else if (delta < -_swipeThreshold) {
         direction = ShiftDirection.left;
       }
-      if (direction != null) widget.onRowShift(_startRow, direction);
     } else {
-      if (dy > _swipeThreshold) {
+      if (delta > _swipeThreshold) {
         direction = ShiftDirection.down;
-      } else if (dy < -_swipeThreshold) {
+      } else if (delta < -_swipeThreshold) {
         direction = ShiftDirection.up;
       }
-      if (direction != null) widget.onColShift(_startCol, direction);
     }
-    _startRow = -1;
-    _startCol = -1;
+
+    // Snap one full tile in the swipe direction, or back to origin.
+    final target = direction == null ? 0.0 : delta.sign * widget.tileSize;
+    _snapTo(target, () {
+      _resetDrag();
+      if (direction != null) {
+        if (axis == Axis.horizontal) {
+          widget.onRowShift(startRow, direction);
+        } else {
+          widget.onColShift(startCol, direction);
+        }
+      }
+    });
   }
 
   void _handlePanCancel() {
+    if (_dragStart == null || _snapping) return;
+    final axis = _dragAxis;
     _dragStart = null;
-    _startRow = -1;
-    _startCol = -1;
+    if (axis == null) {
+      _resetDrag();
+      return;
+    }
+    _snapTo(0.0, _resetDrag);
+  }
+
+  void _resetDrag() {
+    setState(() {
+      _liveDelta = 0.0;
+      _startRow = -1;
+      _startCol = -1;
+      _dragAxis = null;
+    });
+  }
+
+  /// Animates the live offset from its current value to [target],
+  /// then invokes [onDone] (which commits the move or resets).
+  void _snapTo(double target, VoidCallback onDone) {
+    setState(() => _snapping = true);
+    _snapTween = Tween<double>(begin: _liveDelta, end: target);
+    _snapController.value = 0.0;
+    _snapController.forward().then((_) {
+      if (!mounted) return;
+      setState(() => _snapping = false);
+      onDone();
+    });
   }
 
   (int, int) _cellAt(Offset local) {
@@ -81,8 +180,13 @@ class _PuzzleBoardWidgetState extends State<PuzzleBoardWidget> {
 
   @override
   Widget build(BuildContext context) {
+    final size = widget.tileSize;
+    final spanX = widget.board.cols * size;
+    final spanY = widget.board.rows * size;
+
     return GestureDetector(
       onPanStart: _handlePanStart,
+      onPanUpdate: _handlePanUpdate,
       onPanEnd: _handlePanEnd,
       onPanCancel: _handlePanCancel,
       child: Container(
@@ -92,24 +196,59 @@ class _PuzzleBoardWidgetState extends State<PuzzleBoardWidget> {
           border: Border.all(color: const Color(0xFFE8DCC8), width: 2),
         ),
         padding: const EdgeInsets.all(6),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            for (int r = 0; r < widget.board.rows; r++)
-              Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
+        child: ClipRect(
+          child: SizedBox(
+            width: spanX,
+            height: spanY,
+            child: Stack(
+              children: [
+                for (int r = 0; r < widget.board.rows; r++)
                   for (int c = 0; c < widget.board.cols; c++)
-                    _StitchTile(
-                      color: widget.board.grid[r][c],
-                      size: widget.tileSize,
-                    ),
-                ],
-              ),
-          ],
+                    ..._tileWithWrap(r, c, size, spanX, spanY),
+              ],
+            ),
+          ),
         ),
       ),
     );
+  }
+
+  /// Places tile (r, c) at its grid position, offset by the live drag when
+  /// this row/column is being dragged. Adds a wrapped duplicate copy so the
+  /// row/column appears to wrap around while sliding.
+  List<Widget> _tileWithWrap(
+    int r,
+    int c,
+    double size,
+    double spanX,
+    double spanY,
+  ) {
+    double left = c * size;
+    double top = r * size;
+    if (_dragAxis == Axis.horizontal && _startRow == r) left += _liveDelta;
+    if (_dragAxis == Axis.vertical && _startCol == c) top += _liveDelta;
+
+    Widget tileAt(double x, double y) => Positioned(
+          left: x,
+          top: y,
+          child: _StitchTile(
+            color: widget.board.grid[r][c],
+            size: size,
+          ),
+        );
+
+    final tiles = <Widget>[tileAt(left, top)];
+    if (left < 0) {
+      tiles.add(tileAt(left + spanX, top));
+    } else if (left > (widget.board.cols - 1) * size) {
+      tiles.add(tileAt(left - spanX, top));
+    }
+    if (top < 0) {
+      tiles.add(tileAt(left, top + spanY));
+    } else if (top > (widget.board.rows - 1) * size) {
+      tiles.add(tileAt(left, top - spanY));
+    }
+    return tiles;
   }
 }
 
