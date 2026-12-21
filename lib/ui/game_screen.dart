@@ -1,4 +1,4 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 
 import '../game/core/game_progress.dart';
 import '../game/core/game_state.dart';

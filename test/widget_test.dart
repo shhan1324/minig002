@@ -8,7 +8,7 @@ import 'package:minig002/main.dart';
 
 void main() {
   setUp(() {
-    SharedPreferences.setMockInitialValues({});
+    SharedPreferences.setMockInitialValues({'tutorial_seen': true});
   });
 
   test('Placeholder test', () {
