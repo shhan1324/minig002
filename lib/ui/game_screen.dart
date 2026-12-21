@@ -109,50 +109,117 @@ class _GameScreenState extends State<GameScreen> {
                   ),
                 ),
                 const SizedBox(height: 16),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  children: [
-                    Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        const Text(
-                          '목표 패턴',
-                          style: TextStyle(
-                            fontSize: 14,
-                            fontWeight: FontWeight.bold,
-                            color: Color(0xFF8A7B6C),
+                LayoutBuilder(
+                  builder: (context, constraints) {
+                    // Switch to vertical (Column) layout when screen width is too narrow
+                    // to fit both target pattern preview and board side-by-side without overflow.
+                    final isWide = constraints.maxWidth >= 460;
+
+                    if (!isWide) {
+                      // Vertical layout for narrow screens
+                      return Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Text(
+                            '목표 패턴',
+                            style: TextStyle(
+                              fontSize: 14,
+                              fontWeight: FontWeight.bold,
+                              color: Color(0xFF8A7B6C),
+                            ),
                           ),
-                        ),
-                        const SizedBox(height: 6),
-                        TargetPatternPreview(target: _gameState.targetBoard),
-                      ],
-                    ),
-                    const SizedBox(width: 32),
-                    Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        const Text(
-                          '편물 보드 (밀어서 이동)',
-                          style: TextStyle(
-                            fontSize: 14,
-                            fontWeight: FontWeight.bold,
-                            color: Color(0xFF8A7B6C),
+                          const SizedBox(height: 6),
+                          TargetPatternPreview(
+                            target: _gameState.targetBoard,
+                            tileSize: 24.0,
                           ),
+                          const SizedBox(height: 20),
+                          const Text(
+                            '편물 보드 (밀어서 이동)',
+                            style: TextStyle(
+                              fontSize: 14,
+                              fontWeight: FontWeight.bold,
+                              color: Color(0xFF8A7B6C),
+                            ),
+                          ),
+                          const SizedBox(height: 6),
+                          PuzzleBoardWidget(
+                            board: _gameState.currentBoard,
+                            tileSize: (constraints.maxWidth /
+                                    _gameState.currentBoard.cols)
+                                .clamp(24.0, 64.0),
+                            onRowShift: (rowIndex, direction) {
+                              _gameState.shiftRow(rowIndex, direction);
+                            },
+                            onColShift: (colIndex, direction) {
+                              _gameState.shiftCol(colIndex, direction);
+                            },
+                          ),
+                        ],
+                      );
+                    }
+
+                    // Side-by-side layout for wider screens
+                    const spacing = 24.0;
+                    final previewTile = 24.0;
+                    final previewWidth =
+                        _gameState.targetBoard.cols * (previewTile + 3) + 16;
+                    final availableForBoard =
+                        constraints.maxWidth - spacing - previewWidth;
+                    final boardTile = (availableForBoard /
+                                _gameState.currentBoard.cols)
+                            .clamp(24.0, 64.0);
+
+                    return Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: [
+                        Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const Text(
+                              '목표 패턴',
+                              style: TextStyle(
+                                fontSize: 14,
+                                fontWeight: FontWeight.bold,
+                                color: Color(0xFF8A7B6C),
+                              ),
+                            ),
+                            const SizedBox(height: 6),
+                            TargetPatternPreview(
+                              target: _gameState.targetBoard,
+                              tileSize: previewTile,
+                            ),
+                          ],
                         ),
-                        const SizedBox(height: 6),
-                        PuzzleBoardWidget(
-                          board: _gameState.currentBoard,
-                          onRowShift: (rowIndex, direction) {
-                            _gameState.shiftRow(rowIndex, direction);
-                          },
-                          onColShift: (colIndex, direction) {
-                            _gameState.shiftCol(colIndex, direction);
-                          },
+                        const SizedBox(width: spacing),
+                        Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const Text(
+                              '편물 보드 (밀어서 이동)',
+                              style: TextStyle(
+                                fontSize: 14,
+                                fontWeight: FontWeight.bold,
+                                color: Color(0xFF8A7B6C),
+                              ),
+                            ),
+                            const SizedBox(height: 6),
+                            PuzzleBoardWidget(
+                              board: _gameState.currentBoard,
+                              tileSize: boardTile,
+                              onRowShift: (rowIndex, direction) {
+                                _gameState.shiftRow(rowIndex, direction);
+                              },
+                              onColShift: (colIndex, direction) {
+                                _gameState.shiftCol(colIndex, direction);
+                              },
+                            ),
+                          ],
                         ),
                       ],
-                    ),
-                  ],
+                    );
+                  },
                 ),
                 const SizedBox(height: 24),
                 Row(
