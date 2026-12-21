@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'puzzle_board.dart';
+import 'stage_data.dart';
 
 class GameState extends ChangeNotifier {
   PuzzleBoard currentBoard;
@@ -34,6 +35,14 @@ class GameState extends ChangeNotifier {
         .shiftCol(1, ShiftDirection.down);
 
     return GameState(currentBoard: current, targetBoard: target);
+  }
+
+  /// Creates a game state for the given stage by replaying its scramble moves.
+  factory GameState.fromStage(StageInfo stage) {
+    return GameState(
+      currentBoard: stage.buildInitialBoard(),
+      targetBoard: stage.targetBoard,
+    );
   }
 
   void shiftRow(int rowIndex, ShiftDirection direction) {
