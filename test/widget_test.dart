@@ -21,7 +21,7 @@ void main() {
     await tester.pumpAndSettle();
 
     // Progress header is displayed.
-    expect(find.text('진행 단계: 0 / 5 스테이지 완료'), findsOneWidget);
+    expect(find.text('진행 단계: 0 / 30 스테이지 완료'), findsOneWidget);
     // Stage 1 is unlocked and visible; later stages are locked.
     expect(find.text('스테이지 1. 포근한 목도리'), findsOneWidget);
     expect(find.byIcon(Icons.lock), findsWidgets);
