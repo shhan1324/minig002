@@ -29,24 +29,45 @@
 
 ```text
 lib/
-├── app/                  # 라우팅, 테마, 앱 진입점
-├── data/                 # 로컬 저장소(Drift/SQLite), 패턴 로더, 설정
+├── main.dart               # 앱 진입점, CozyKnitApp / GameScreen (플레이 가능한 게임 화면)
+├── app/                    # 라우팅, 테마, 앱 진입점 (예정)
+├── data/                   # 로컬 저장소(Drift/SQLite), 패턴 로더, 설정 (예정)
 ├── game/
-│   ├── core/             # 순수 Dart 보드 모델, 행/열 슬라이드 규칙, 솔버/검증기
-│   └── render/           # Flame 또는 CustomPainter 기반 직조기/스티치 렌더링
+│   ├── core/
+│   │   ├── puzzle_board.dart   # StitchColor/ShiftDirection 모델, 행·열 wrap-around 슬라이드 규칙, 완료 판정
+│   │   └── game_state.dart     # ChangeNotifier 기반 게임 상태 (이동 횟수, Undo 히스토리, 초기화, 샘플 레벨)
+│   └── render/             # Flame 또는 CustomPainter 기반 직조기/스티치 렌더링 (예정)
 ├── features/
-│   ├── campaign/         # 120 패턴 & 4개 홀리데이 챕터
-│   ├── daily/            # 시드 기반 일일 패턴
-│   └── free_knit/        # 자유 편물 모드
-└── ui/                   # 타이틀, 마을 선물 도감, 일시정지/힌트/클리어 모달
+│   ├── campaign/           # 120 패턴 & 4개 홀리데이 챕터 (예정)
+│   ├── daily/              # 시드 기반 일일 패턴 (예정)
+│   └── free_knit/          # 자유 편물 모드 (예정)
+└── ui/
+    ├── puzzle_board_widget.dart  # 스와이프 조작 인터랙티브 퍼즐 보드 + 목표 패턴 미리보기
+    └── theme.dart                # 스티치 색상 → Flutter Color 매핑
 assets/
 ├── patterns/             # 레벨 JSON (그리드 크기, 초기/목표 상태, 동물 선물 메타데이터)
 ├── sprites/              # 픽셀 스티치, 직조기 프레임, 동물 일러스트
 └── audio/                # 뮤직박스 왈츠 루프 및 니팅 SFX
 test/
-├── core_rules_test.dart  # 행/열 회전, Undo, 완료 판정 단위 테스트
-└── patterns_solver_test.dart # 전체 레벨 JSON 클리어 가능성 검증
+├── core_rules_test.dart  # 행/열 회전 wrap-around, 완료 판정 단위 테스트
+└── widget_test.dart       # 게임 화면 위젯 테스트 (보드 렌더링, 스와이프 조작, 초기화 복원)
 ```
+
+## 현재 구현 상태 (Current Status)
+
+- ✅ **코어 규칙 엔진** (`lib/game/core/`): 3x3 보드 기준 행/열 wrap-around 슬라이드, 목표 패턴 일치 판정, 이동 횟수 카운팅, Undo 히스토리, 초기 보드 복원
+- ✅ **플레이 가능한 게임 화면** (`lib/main.dart`): 스와이프 제스처로 행·열을 밀어 퍼즐을 푸는 인터랙티브 보드, 목표 패턴 프리뷰, 이동 횟수 표시, 무르기/초기화 버튼, 완성 시 축하 다이얼로그
+- ✅ **파스텔 테마** (`lib/ui/theme.dart`): 스티치 6색 파스텔 팔레트 및 빈 칸 색상 매핑
+- ✅ **테스트**: 코어 규칙 단위 테스트 + 위젯 테스트(스와이프 시뮬레이션 포함) 전부 통과, `flutter analyze` 경고 0건
+- ⏳ 미구현: 캠페인/일일/자유 편물 모드, 레벨 JSON 로더, 진행 상황 저장(shared_preferences 연동), 사운드/아트 리소스
+
+## 주요 의존성
+
+| 패키지 | 용도 |
+|---|---|
+| `material_ui` | Material 기반 UI 구성 요소 (Flutter 3.47+ 에서 `flutter/material.dart` 대체) |
+| `provider` | 상태 관리 (예정) |
+| `shared_preferences` | 진행 상황 로컬 저장 (예정) |
 
 ## 시작하기 (Getting Started)
 
@@ -69,9 +90,9 @@ test/
    ```
 
 ## 개발 로드맵 (Roadmap)
-- [ ] **Phase 1**: 프로젝트 초기 세팅 및 아키텍처 구성
-- [ ] **Phase 2**: 코어 게임 규칙(행/열 슬라이드, 상태 검증) 및 단위 테스트 구현
-- [ ] **Phase 3**: UI 및 직조기 렌더링 (CustomPainter / Flame) 구현
+- [x] **Phase 1**: 프로젝트 초기 세팅 및 아키텍처 구성
+- [x] **Phase 2**: 코어 게임 규칙(행/열 슬라이드, 상태 검증) 및 단위 테스트 구현
+- [ ] **Phase 3**: UI 및 직조기 렌더링 (CustomPainter / Flame) 구현 — *기본 스와이프 보드 UI는 완료, 렌더링 고도화 예정*
 - [ ] **Phase 4**: 캠페인 모드 및 레벨 JSON 로더 구현
 - [ ] **Phase 5**: 일일 패턴 및 자유 편물 모드 확장
 
