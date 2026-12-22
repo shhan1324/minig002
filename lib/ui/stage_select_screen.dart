@@ -33,11 +33,9 @@ class _StageSelectScreenState extends State<StageSelectScreen> {
   }
 
   void _openStage(StageInfo stage) {
-    Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) => GameScreen(stage: stage),
-      ),
-    ).then((_) => _loadProgress());
+    Navigator.of(context)
+        .push(MaterialPageRoute<void>(builder: (_) => GameScreen(stage: stage)))
+        .then((_) => _loadProgress());
   }
 
   @override
@@ -45,7 +43,7 @@ class _StageSelectScreenState extends State<StageSelectScreen> {
     final clearedCount = _bestMoves.length;
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Little Loom: Cozy Knit Puzzle'),
+        title: const Text('알록실록 목록'),
         centerTitle: true,
         backgroundColor: const Color(0xFFFFDFBA),
         elevation: 0,
@@ -112,7 +110,9 @@ class _ProgressHeader extends StatelessWidget {
               value: fraction,
               minHeight: 10,
               backgroundColor: const Color(0xFFE8DCC8),
-              valueColor: const AlwaysStoppedAnimation<Color>(Color(0xFFFFB7B2)),
+              valueColor: const AlwaysStoppedAnimation<Color>(
+                Color(0xFFFFB7B2),
+              ),
             ),
           ),
         ],
@@ -183,13 +183,16 @@ class _StageCard extends StatelessWidget {
                   const Icon(Icons.check_circle, color: Color(0xFF74C69D)),
                   Text(
                     '최고 $bestMoves 수',
-                    style: const TextStyle(fontSize: 11, color: Color(0xFF8A7B6C)),
+                    style: const TextStyle(
+                      fontSize: 11,
+                      color: Color(0xFF8A7B6C),
+                    ),
                   ),
                 ],
               )
             : (unlocked
-                ? const Icon(Icons.chevron_right, color: Color(0xFF8A7B6C))
-                : null),
+                  ? const Icon(Icons.chevron_right, color: Color(0xFF8A7B6C))
+                  : null),
         onTap: unlocked ? onTap : null,
       ),
     );

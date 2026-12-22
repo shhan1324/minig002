@@ -1,5 +1,5 @@
 name: minig002
-description: "Little Loom: Cozy Knit Puzzle - A Flutter sliding knit puzzle game."
+description: "직조기 위 알록달록한 실을 밀어 도안을 완성하는 차분한 오프라인 슬라이딩 퍼즐!"
 publish_to: 'none'
 
 version: 1.0.0+1
@@ -14,12 +14,13 @@ dependencies:
   provider: ^6.1.2
   shared_preferences: ^2.3.2
   material_ui: ^1.14.0
-  flutter_svg: ^2.6.0
+  flutter_svg: ^2.5.1
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
   flutter_lints: ^6.0.0
+  flutter_launcher_icons: ^0.14.4
 
 flutter:
   uses-material-design: true
@@ -27,3 +28,11 @@ flutter:
     - assets/patterns/
     - assets/sprites/yarn/
     - assets/audio/
+
+flutter_launcher_icons:
+  android: true
+  ios: false
+  image_path: "assets/icon/app_icon.png"
+  min_sdk_android: 21
+  adaptive_icon_background: "#FFFFFF"
+  adaptive_icon_foreground: "assets/icon/app_icon.png"

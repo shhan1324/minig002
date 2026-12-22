@@ -18,7 +18,7 @@ class CozyKnitApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Little Loom: Cozy Knit Puzzle',
+      title: '알록실록 목록',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
         colorScheme: ColorScheme.fromSeed(
@@ -45,10 +45,3 @@ class CozyKnitApp extends StatelessWidget {
     );
   }
 }
-
-
-
-
-
-
-

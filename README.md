@@ -1,12 +1,10 @@
-# Little Loom: Cozy Knit Puzzle (Flutter / Android Clone & Rebuild)
-
-> Google Play의 **Little Loom: Cozy Knit Puzzle** (`com.gamepyong.littleloom`) 컨셉을 참고해 기획·구현하는 Flutter 기반 Android 슬라이딩 니트 퍼즐 프로젝트입니다.
+# 알록실록 (AlokSillok)
+> Flutter 기반 Android 슬라이딩 니트 퍼즐 프로젝트.
 
 ## 게임 개요
 
-**Little Loom: Cozy Knit Puzzle**은 직조기(Loom) 위에서 스티치의 행(Row)과 열(Column) 전체를 밀어 목표 도안과 일치시키는 차분한 슬라이딩 퍼즐 게임입니다. 완성한 패턴은 마을 동물 친구들에게 건네는 선물이 됩니다.
+**알록실록 은 직조기(Loom) 위에서 스티치의 행(Row)과 열(Column) 전체를 밀어 목표 도안과 일치시키는 차분한 슬라이딩 퍼즐 게임입니다. 완성한 패턴은 마을 동물 친구들에게 건네는 선물이 됩니다.
 
-- **개발/참고 출처**: Google Play 등록 정보 기준 개발사 `Game Pyong`
 - **장르**: Cozy Sliding Puzzle / Offline Casual
 - **플랫폼**: Android (Flutter) — Windows 데스크톱에서도 실행 가능
 - **패키지명**: `com.shhan.minig002`
@@ -24,7 +22,7 @@
 - **스트레스 프리 UX**: 타이머 없음, 무르기(Undo), 힌트, 리플레이, 일시정지 → 메인 메뉴 즉시 복귀
 - **아트 & 사운드**: 소프트 픽셀 아트, 뮤직박스 왈츠풍 BGM
 - **오프라인 & 저장**: 네트워크 없이 플레이 가능, 진행 상황 자동 저장
-- **수익화 / 프라이버시 참고**: 광고 포함 구조, 스토어 고지 기준 별도 개인정보 수집 없음(전송 구간 암호화)
+- **수익화 / 프라이버시 참고**: 광고 포함 구조, 스토어 고지 기준 별도 개인정보 수집 없음
 
 ## 프로젝트 구조
 

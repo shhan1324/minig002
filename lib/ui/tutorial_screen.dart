@@ -17,20 +17,23 @@ class _TutorialScreenState extends State<TutorialScreen> {
   static const List<_TutorialPageData> _pages = [
     _TutorialPageData(
       icon: Icons.favorite,
-      title: 'Little Loom에 오신 것을 환영해요! 🧶',
-      description: '아주 포근한 니트 퍼즐 게임이에요.\n'
+      title: '알록실록에 오신 것을 환영해요! 🧶',
+      description:
+          '아주 포근한 니트 퍼즐 게임이에요.\n'
           '알록달록 예쁜 편물을 완성해 보세요.',
     ),
     _TutorialPageData(
       icon: Icons.swipe,
       title: '줄을 밀어서 이동하세요',
-      description: '보드의 각 줄(행/열)을 밀어서 실을 움직일 수 있어요.\n'
+      description:
+          '보드의 각 줄(행/열)을 밀어서 실을 움직일 수 있어요.\n'
           '왼쪽/오른쪽 또는 위/아래로 쓸어보세요.',
     ),
     _TutorialPageData(
       icon: Icons.check_circle_outline,
       title: '목표 패턴을 완성하세요!',
-      description: '상단에 보이는 목표 패턴과 현재 보드가 일치하면 스테이지를 클리어해요.\n'
+      description:
+          '상단에 보이는 목표 패턴과 현재 보드가 일치하면 스테이지를 클리어해요.\n'
           '적은 이동 횟수로 클리어할수록 실력이 늘어요!',
     ),
   ];
@@ -114,9 +117,9 @@ class _TutorialScreenState extends State<TutorialScreen> {
                       backgroundColor: const Color(0xFFFFB7B2),
                       foregroundColor: const Color(0xFF5D534A),
                     ),
-                    child: Text(_currentPage == _pages.length - 1
-                        ? '시작하기!'
-                        : '다음'),
+                    child: Text(
+                      _currentPage == _pages.length - 1 ? '시작하기!' : '다음',
+                    ),
                   ),
                 ],
               ),
