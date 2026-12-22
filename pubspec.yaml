@@ -14,6 +14,7 @@ dependencies:
   provider: ^6.1.2
   shared_preferences: ^2.3.2
   material_ui: ^1.14.0
+  flutter_svg: ^2.6.0
 
 dev_dependencies:
   flutter_test:
@@ -24,5 +25,5 @@ flutter:
   uses-material-design: true
   assets:
     - assets/patterns/
-    - assets/sprites/
+    - assets/sprites/yarn/
     - assets/audio/

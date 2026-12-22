@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../game/core/puzzle_board.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'theme.dart';
 
 /// Interactive knit puzzle board.
@@ -262,13 +263,15 @@ class _StitchTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isEmpty = color == StitchColor.empty;
+    final assetPath = getStitchAssetPath(color);
+
     return Container(
       width: size,
       height: size,
       padding: const EdgeInsets.all(3),
       child: DecoratedBox(
         decoration: BoxDecoration(
-          color: getStitchFlutterColor(color),
+          color: isEmpty ? const Color(0xFFEAEAEA) : Colors.transparent,
           borderRadius: BorderRadius.circular(10),
           border: isEmpty
               ? Border.all(
@@ -277,12 +280,26 @@ class _StitchTile extends StatelessWidget {
         ),
         child: isEmpty
             ? null
-            : Center(
-                child: Icon(
-                  Icons.texture,
-                  size: size * 0.4,
-                  color: Colors.black26,
-                ),
+            : ClipRRect(
+                borderRadius: BorderRadius.circular(8),
+                child: assetPath != null
+                    ? SvgPicture.asset(
+                        assetPath,
+                        fit: BoxFit.cover,
+                        placeholderBuilder: (context) => Container(
+                          color: getStitchFlutterColor(color),
+                        ),
+                    )
+                    : Container(
+                        color: getStitchFlutterColor(color),
+                        child: Center(
+                          child: Icon(
+                            Icons.texture,
+                            size: size * 0.4,
+                            color: Colors.white70,
+                          ),
+                        ),
+                      ),
               ),
       ),
     );
@@ -316,16 +333,39 @@ class TargetPatternPreview extends StatelessWidget {
             Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                for (int c = 0; c < target.cols; c++)
-                  Container(
+                for (int c = 0; c < target.cols; c++) () {
+                  final color = target.grid[r][c];
+                  final isEmpty = color == StitchColor.empty;
+                  final assetPath = getStitchAssetPath(color);
+                  return Container(
                     width: tileSize,
                     height: tileSize,
                     margin: const EdgeInsets.all(1.5),
                     decoration: BoxDecoration(
-                      color: getStitchFlutterColor(target.grid[r][c]),
+                      color: isEmpty ? const Color(0xFFEAEAEA) : Colors.transparent,
                       borderRadius: BorderRadius.circular(6),
+                      border: isEmpty
+                          ? Border.all(color: const Color(0xFFD5CFC5), width: 1)
+                          : null,
                     ),
-                  ),
+                    child: isEmpty
+                        ? null
+                        : ClipRRect(
+                            borderRadius: BorderRadius.circular(5),
+                            child: assetPath != null
+                                ? SvgPicture.asset(
+                                    assetPath,
+                                    fit: BoxFit.cover,
+                                    placeholderBuilder: (context) => Container(
+                                      color: getStitchFlutterColor(color),
+                                    ),
+                                  )
+                                : Container(
+                                    color: getStitchFlutterColor(color),
+                                  ),
+                          ),
+                  );
+                }(),
               ],
             ),
         ],

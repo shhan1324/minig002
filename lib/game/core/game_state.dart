@@ -24,9 +24,9 @@ class GameState extends ChangeNotifier {
       rows: 3,
       cols: 3,
       grid: [
-        [StitchColor.pastelPink, StitchColor.pastelBlue, StitchColor.pastelYellow],
-        [StitchColor.pastelGreen, StitchColor.pastelPurple, StitchColor.pastelOrange],
-        [StitchColor.pastelYellow, StitchColor.pastelPink, StitchColor.pastelBlue],
+        [StitchColor.pink, StitchColor.blue, StitchColor.yellow],
+        [StitchColor.green, StitchColor.purple, StitchColor.orange],
+        [StitchColor.yellow, StitchColor.pink, StitchColor.blue],
       ],
     );
 

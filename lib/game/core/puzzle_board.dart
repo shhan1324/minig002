@@ -6,6 +6,17 @@ enum StitchColor {
   pastelGreen,
   pastelPurple,
   pastelOrange,
+  red,
+  orange,
+  yellow,
+  lightGreen,
+  green,
+  lightBlue,
+  blue,
+  darkBlue,
+  purple,
+  pink,
+  brown,
 }
 
 enum ShiftDirection {
