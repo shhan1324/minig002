@@ -23,8 +23,12 @@ void main() {
   test('all yarn sprite assets are bundled and load as valid SVG', () async {
     for (final name in yarnSprites) {
       final data = await rootBundle.loadString('assets/sprites/yarn/$name.svg');
-      expect(data.trim(), startsWith('<svg'), reason: '$name.svg is not SVG markup');
-      expect(data, contains('</svg>'), reason: '$name.svg is truncated');
+      // SVG files may legitimately begin with an XML declaration/prolog
+      // (e.g. `<?xml version="1.0" ...?>`) before the <svg> root element,
+      // so only require that a well-formed <svg>...</svg> document is present.
+      final trimmed = data.trim();
+      expect(trimmed, contains('<svg'), reason: '$name.svg is not SVG markup');
+      expect(trimmed, endsWith('</svg>'), reason: '$name.svg is truncated');
     }
   });
 }

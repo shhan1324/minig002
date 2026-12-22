@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../game/core/tutorial_prefs.dart';
 import 'stage_select_screen.dart';
